@@ -43,8 +43,8 @@ window.WEBSITE_DATA = {
     { method: "Self-Forcing (chunk-wise)",      q: 84.37, s: 80.87, t: 83.67, sc: 89.83, bc: 92.72, oc: 25.02, ours: false },
     { method: "  + Video-Mirai",                q: 84.82, s: 81.45, t: 84.15, sc: 91.62, bc: 93.77, oc: 25.33, ours: true,  bold: ["q","s","t","sc","bc","oc"] },
     { method: "Causal-Forcing (frame-wise)",    q: 83.16, s: 78.73, t: 82.27, sc: 75.60, bc: 84.41, oc: 23.25, ours: false },
-    { method: "  + Video-Mirai",                q: 84.21, s: 79.41, t: 83.25, sc: 76.90, bc: 85.07, oc: 23.66, ours: true,  bold: ["q","s","t","sc","bc","oc"] },
-    { method: "Causal-Forcing (chunk-wise)",    q: 84.55, s: 80.92, t: 83.82, sc: 84.93, bc: 90.22, oc: 24.93, ours: false },
+    { method: "  + Video-Mirai",                q: 84.59, s: 79.66, t: 83.60, sc: 76.90, bc: 85.07, oc: 23.66, ours: true,  bold: ["q","s","t","sc","bc","oc"] },
+    { method: "Causal-Forcing (chunk-wise)",    q: 84.54, s: 80.93, t: 83.82, sc: 84.93, bc: 90.22, oc: 24.93, ours: false },
     { method: "  + Video-Mirai",                q: 85.38, s: 81.59, t: 84.62, sc: 88.47, bc: 91.94, oc: 25.03, ours: true,  bold: ["q","s","t","sc","bc","oc"] }
   ],
   gallery5s: [

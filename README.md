@@ -2,6 +2,7 @@
 
 <div align="center">
 
+[![NeurIPS 2026](https://img.shields.io/badge/NeurIPS-2026-68448B.svg)](https://neurips.cc/virtual/2026/poster/156098)
 [![arXiv](https://img.shields.io/badge/arXiv-2606.03971-b31b1b.svg)](https://arxiv.org/abs/2606.03971)
 [![HuggingFace Model](https://img.shields.io/badge/🤗%20HuggingFace-Video--Mirai-yellow)](https://huggingface.co/y0urOy/Video-Mirai)
 [![Project Page](https://img.shields.io/badge/Project-Website-green)](https://y0urOy.github.io/Video-Mirai/)
@@ -12,10 +13,10 @@
 https://github.com/user-attachments/assets/4d54be50-5221-4c21-aaa5-3710ead3737d
 
 This is the official PyTorch implementation of the paper
-**"Video-Mirai: Autoregressive Video Diffusion Models Need Foresight"**.
+**"Video-Mirai: Autoregressive Video Diffusion Models Need Foresight"** (NeurIPS 2026).
 
 > Causal video generators are under-constrained at the segment level: many hidden
-> states can decode the same plausible current segment, but only some retain the
+> states can generate nearly the same plausible current segment, but only some retain the
 > identity, layout, and motion cues that *future* segments will need. Video-Mirai
 > closes this representation-level planning gap by letting a frozen bidirectional
 > encoder supervise the causal hidden state with **future-aware feature targets**,
@@ -99,7 +100,7 @@ This places the file at `prompts/vidprom_filtered_extended.txt`, matching the
 ## 🚀 Training
 
 Single canonical recipe: chunk-wise (3 frames per block), with the frozen
-Wan-14B bidirectional teacher and a 3-block DiT projector. Config:
+Wan-14B bidirectional teacher and a 3-block DiT predictor. Config:
 [`configs/video_mirai_dmd_chunkwise.yaml`](configs/video_mirai_dmd_chunkwise.yaml).
 
 Launch on a single 8-GPU node:
@@ -139,8 +140,9 @@ for full list of defaults):
 | `foresight_projector_type` | dit | 3-block DiT predictor (`projection_layers_num=3`, `ffn_ratio=4`) |
 
 The foresight teacher is always the frozen bidirectional Wan-14B that DMD already
-loads as `real_score`, so there are no extra parameters at training time and no
-impact on inference cost.
+loads as `real_score`, so the encoder adds no new model to the training pipeline.
+The encoder and predictor are discarded after training, so inference cost is
+unchanged.
 
 `foresight_weight` and `foresight_delta` can be overridden on the command line,
 e.g. `--foresight_weight 0.1 --foresight_delta 2`.
@@ -185,10 +187,10 @@ train.py      # training entry point
 If you find this work useful, please cite:
 
 ```bibtex
-@article{yu2026videomirai,
+@inproceedings{yu2026videomirai,
   title={Video-Mirai: Autoregressive Video Diffusion Models Need Foresight},
   author={Yu, Yonghao and Huang, Lang and Li, Runyi and Wang, Zerun and Yamasaki, Toshihiko},
-  journal={arXiv preprint arXiv:2606.03971},
+  booktitle={Advances in Neural Information Processing Systems},
   year={2026}
 }
 ```
@@ -196,6 +198,6 @@ If you find this work useful, please cite:
 ## 🙏 Acknowledgements
 
 This codebase is built upon [Self-Forcing](https://github.com/guandeh17/Self-Forcing)
-and [Causal-Forcing](https://github.com/thu-ml/CausalForcing). The teacher
+and [Causal-Forcing](https://github.com/thu-ml/Causal-Forcing). The teacher
 features are extracted from [Wan2.1](https://huggingface.co/Wan-AI/Wan2.1-T2V-14B).
 We thank the authors for their open-source contributions.

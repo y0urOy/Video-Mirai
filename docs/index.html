@@ -75,19 +75,19 @@
     <div class="flex flex-wrap justify-center gap-x-4 gap-y-1 text-ink">
       <span>Yonghao Yu<sup class="text-muted">1</sup></span>
       <span>Lang Huang<sup class="text-muted">2</sup><sup class="text-muted ml-0.5">✉</sup></span>
-      <span>Runyi Li<sup class="text-muted">3</sup></span>
+      <span>Runyi Li<sup class="text-muted">1</sup></span>
       <span>Zerun Wang<sup class="text-muted">1</sup></span>
       <span>Toshihiko Yamasaki<sup class="text-muted">1</sup></span>
     </div>
     <div class="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-muted">
       <span><sup>1</sup>The University of Tokyo</span>
       <span><sup>2</sup>National Institute of Informatics</span>
-      <span><sup>3</sup>Peking University</span>
     </div>
   </div>
 
   <div class="mt-10 flex flex-wrap justify-center gap-3 text-sm">
     <a href="https://arxiv.org/abs/2606.03971" target="_blank" rel="noopener" class="px-5 py-3 rounded-full bg-ink text-paper hover:bg-accent transition">📄 arXiv</a>
+    <a href="https://neurips.cc/virtual/2026/poster/156098" target="_blank" rel="noopener" class="px-5 py-3 rounded-full border border-line hover:border-ink transition">NeurIPS 2026</a>
     <a href="https://huggingface.co/y0urOy/Video-Mirai" target="_blank" rel="noopener" class="px-5 py-3 rounded-full border border-line hover:border-ink transition">🤗 Model</a>
     <a href="https://github.com/y0urOy/Video-Mirai" target="_blank" rel="noopener" class="px-5 py-3 rounded-full border border-line hover:border-ink transition">⌨︎ Code</a>
     <a href="#cite"  class="px-5 py-3 rounded-full border border-line hover:border-ink transition">⊕ BibTeX</a>
@@ -141,7 +141,7 @@
     <div class="text-xs uppercase tracking-[0.3em] text-muted mb-4">§ 1 The Planning Gap</div>
     <h2 class="font-serif text-3xl md:text-4xl font-bold leading-tight">A segment may look correct in isolation while failing to specify what must remain true later.</h2>
     <p class="mt-6 text-muted leading-relaxed">
-      Present-segment supervision is under-constrained: many hidden states can generate the same
+      Output-level supervision is under-constrained: many hidden states can generate nearly the same
       plausible current segment, but only some retain identity, layout, and motion cues that future
       segments will need. We call this the
       <span class="text-ink font-medium">representation-level planning gap</span>.
@@ -231,7 +231,7 @@
           </li>
           <li class="flex gap-3 items-start">
             <span class="shrink-0 mt-2 w-1.5 h-1.5 rounded-full bg-future"></span>
-            <p class="text-sm leading-snug">The encoder is the <span class="font-semibold text-ink">same Wan-14B</span> already used by the DMD score teacher, so there are <span class="font-semibold text-ink">no extra parameters</span> at deployment.</p>
+            <p class="text-sm leading-snug">The encoder is the <span class="font-semibold text-ink">same Wan-14B</span> already used as the DMD real-score model, and it is discarded with the predictor after training, so there are <span class="font-semibold text-ink">no extra parameters</span> at deployment.</p>
           </li>
           <li class="flex gap-3 items-start">
             <span class="shrink-0 mt-2 w-1.5 h-1.5 rounded-full bg-ink"></span>
@@ -250,8 +250,8 @@
     See what the model has internalized about the future.
   </h2>
   <p class="mt-6 text-muted max-w-3xl leading-relaxed">
-    Two interactive probes. The first looks <em>inside</em> the causal generator and asks: how much of the
-    future can be decoded from its current hidden state? The second varies the look-ahead window the
+    Three interactive demos. The first looks <em>inside</em> the causal generator and asks: how much of the
+    future can be decoded from its current hidden state? The second compares the readout with the average of several rollouts. The third varies the look-ahead window the
     model was trained with and shows how visual quality and consistency move.
   </p>
 
@@ -290,12 +290,12 @@
 
     <div class="px-6 pb-8">
       <div class="flex items-center gap-3 text-sm">
-        <span class="text-muted whitespace-nowrap">Look-ahead Δ</span>
+        <span class="text-muted whitespace-nowrap">Look-ahead δ</span>
         <input id="probe-delta" type="range" min="1" max="3" step="1" value="1" class="flex-1 accent-accent" />
         <span id="probe-delta-val" class="font-mono text-sm w-8 text-right">1</span>
       </div>
       <div class="mt-3 text-xs text-muted">
-        Higher Δ asks the predictor to recover frames further in the future. Video-Mirai degrades gracefully; the baseline collapses to the current frame.
+        Higher δ asks the readout to recover a frame further in the future, 3δ latent frames ahead. The baseline readout remains closer to the current frame.
       </div>
     </div>
   </div>
@@ -304,23 +304,23 @@
   <div class="mt-8 rounded-3xl border border-line bg-white overflow-hidden">
     <div class="px-6 py-5 border-b border-line flex flex-wrap items-center gap-3">
       <div>
-        <div class="text-[10px] uppercase tracking-[0.3em] text-muted">Demo · Readout vs. Rollout Average</div>
-        <h3 class="font-serif text-2xl font-bold mt-1">Video-Mirai internalizes the future distribution</h3>
+        <div class="text-[10px] uppercase tracking-[0.3em] text-muted">Demo · Readout vs. Average of Rollouts</div>
+        <h3 class="font-serif text-2xl font-bold mt-1">The readout resembles the average of multiple future rollouts</h3>
       </div>
       <div class="ml-auto text-xs text-muted max-w-md">
-        The one-shot readout from the frozen Video-Mirai hidden state closely matches the
-        empirical average of 4 stochastic causal rollouts from the same starting frame,
-        suggesting that the hidden state encodes the marginal future distribution, not just
-        one trajectory.
+        The one-shot readout from the frozen Video-Mirai hidden state resembles the
+        average of 4 stochastic causal rollouts from the same starting frame,
+        suggesting that the hidden state summarizes what is about to happen rather than
+        a single sampled continuation.
       </div>
     </div>
     <figure class="p-6">
       <div class="rollout-figure-wrap">
-        <div id="rollout-demo" class="rollout-figure-canvas" aria-label="Readout vs. stochastic rollouts average diagram">
+        <div id="rollout-demo" class="rollout-figure-canvas" aria-label="Readout vs. average of stochastic rollouts diagram">
           <div class="rollout-shift">
           <div class="rollout-label rollout-top-label" style="left:12.600%; top:2.300%;">Current frame</div>
           <div class="rollout-label rollout-top-label readout-hover-text" style="left:50.000%; top:2.300%;">Readout</div>
-          <div class="rollout-label rollout-top-label readout-hover-text rollout-hover-text" style="left:85.650%; top:2.300%;">Rollouts average</div>
+          <div class="rollout-label rollout-top-label readout-hover-text rollout-hover-text" style="left:85.650%; top:2.300%;">Average of rollouts</div>
 
           <div class="rollout-img-box" style="left:1.000%; top:7.200%;">
             <img src="assets/rollout/current.jpg" alt="Current frame">
@@ -329,7 +329,7 @@
             <img src="assets/rollout/readout.jpg" alt="Readout">
           </div>
           <div class="rollout-img-box avg-img" style="left:74.050%; top:7.200%;">
-            <img src="assets/rollout/rollout_avg.jpg" alt="Rollouts average">
+            <img src="assets/rollout/rollout_avg.jpg" alt="Average of rollouts">
           </div>
 
           <div class="rollout-img-box rollout-img" style="left:1.000%; top:55.400%;">
@@ -472,7 +472,7 @@
       </div>
       <figcaption class="text-xs text-muted mt-4 leading-relaxed text-center">
         Hover any <span class="text-accent font-semibold">Readout</span> or <span class="text-accent font-semibold">Stochastic rollouts</span> to highlight its
-        relation to <span class="font-medium text-ink">Rollouts average</span>.
+        relation to <span class="font-medium text-ink">Average of rollouts</span>.
       </figcaption>
     </figure>
   </div>
@@ -508,7 +508,7 @@
 <section id="results" class="px-6 max-w-7xl mx-auto py-20 border-t border-line">
   <div class="text-xs uppercase tracking-[0.3em] text-muted mb-4">§ 4 Quantitative Results</div>
   <h2 class="font-serif text-3xl md:text-4xl font-bold leading-tight max-w-3xl">
-    Drop-in gains across settings, amplified beyond the training horizon.
+    Drop-in gains across settings, extending beyond the training horizon.
   </h2>
 
   <div class="mt-10 rounded-3xl border border-line bg-white overflow-x-auto">
@@ -527,7 +527,7 @@
       <tbody id="results-tbody" class="divide-y divide-line font-mono"></tbody>
     </table>
   </div>
-  <p class="mt-4 text-xs text-muted">Best within each baseline pair in bold. All variants use the same training prompts and budget.</p>
+  <p class="mt-4 text-xs text-muted">Best within each baseline pair in bold. All variants use the same training prompts and number of training steps.</p>
 </section>
 
 <!-- ======================= GALLERY ======================= -->
@@ -573,10 +573,10 @@
   <div class="text-xs uppercase tracking-[0.3em] text-muted mb-4">§ 6 Cite</div>
   <h2 class="font-serif text-3xl md:text-4xl font-bold leading-tight">BibTeX</h2>
   <p class="mt-4 text-muted">If you find this work useful, please cite:</p>
-  <pre class="mt-6 rounded-2xl border border-line bg-white p-6 text-sm font-mono overflow-x-auto whitespace-pre"><code>@article{yu2026videomirai,
+  <pre class="mt-6 rounded-2xl border border-line bg-white p-6 text-sm font-mono overflow-x-auto whitespace-pre"><code>@inproceedings{yu2026videomirai,
   title={Video-Mirai: Autoregressive Video Diffusion Models Need Foresight},
   author={Yu, Yonghao and Huang, Lang and Li, Runyi and Wang, Zerun and Yamasaki, Toshihiko},
-  journal={arXiv preprint arXiv:2606.03971},
+  booktitle={Advances in Neural Information Processing Systems},
   year={2026}
 }</code></pre>
 </section>

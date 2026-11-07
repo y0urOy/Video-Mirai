@@ -13,7 +13,7 @@ pipeline_tag: text-to-video
 
 # Video-Mirai
 
-**Video-Mirai: Autoregressive Video Diffusion Models Need Foresight**
+**Video-Mirai: Autoregressive Video Diffusion Models Need Foresight** (NeurIPS 2026)
 
 - 📄 Paper: https://huggingface.co/papers/2606.03971 ([arXiv](https://arxiv.org/abs/2606.03971))
 - 💻 Code: https://github.com/y0urOy/Video-Mirai
@@ -70,10 +70,10 @@ Apache 2.0. The Wan2.1 backbone weights this model depends on are released by th
 ## Citation
 
 ```bibtex
-@article{yu2026videomirai,
+@inproceedings{yu2026videomirai,
   title={Video-Mirai: Autoregressive Video Diffusion Models Need Foresight},
   author={Yu, Yonghao and Huang, Lang and Li, Runyi and Wang, Zerun and Yamasaki, Toshihiko},
-  journal={arXiv preprint arXiv:2606.03971},
+  booktitle={Advances in Neural Information Processing Systems},
   year={2026}
 }
 ```
