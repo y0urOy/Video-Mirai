@@ -1,4 +1,4 @@
-# Video-Mirai: Autoregressive Video Diffusion Models Need Foresight
+# 🎬 Video-Mirai: Autoregressive Video Diffusion Models Need Foresight<a name="video-mirai-autoregressive-video-diffusion-models-need-foresight"></a>
 
 <div align="center">
 
@@ -28,129 +28,50 @@ This is the official PyTorch implementation of the paper
 
 ## 🛠️ Installation
 
-The inference and benchmark commands below run from the repository root.
+Set up the Video-Mirai environment for inference and training. Run the commands below from the repository root after cloning.
 
 ```bash
 git clone https://github.com/y0urOy/Video-Mirai.git
 cd Video-Mirai
-conda create -n video-mirai python=3.10
+conda create -n video-mirai python=3.10 -y
 conda activate video-mirai
 python -m pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cu126
 python -m pip install -r requirements.txt transformers==4.49.0
 
-# flash-attn needs a matching CUDA toolchain and is best installed separately
-pip install flash-attn --no-build-isolation
+# Build FlashAttention against the installed PyTorch and CUDA toolkit.
+python -m pip install flash-attn --no-build-isolation
 ```
 
-CUDA 12.x + PyTorch ≥ 2.4 + FSDP-compatible PyTorch is recommended.
+The example uses PyTorch 2.10 with CUDA 12.6. VBench scoring uses a separate environment described below.
 
 ---
 
 ## ⬇️ Download
 
-Inference only needs §1 and §2 below. Training additionally requires §3 and §4.
-All commands below use the `hf` CLI (install with `pip install huggingface_hub[cli]`).
+For inference and benchmark generation, download the shared backbone and one Video-Mirai checkpoint. The installation above includes the Hugging Face `hf` CLI.
 
-### 1. Wan2.1 backbone
+### 🧱 Wan2.1 backbone<a name="1-wan21-backbone"></a>
 
-Both released generators use the 1.3B backbone, text encoder and VAE.
+Both variants use Wan2.1-T2V-1.3B for the generator backbone, text encoder and VAE.
 
 ```bash
 hf download Wan-AI/Wan2.1-T2V-1.3B --local-dir wan_models/Wan2.1-T2V-1.3B
 ```
 
-Training with the bidirectional teacher also requires `hf download Wan-AI/Wan2.1-T2V-14B --local-dir wan_models/Wan2.1-T2V-14B`.
+### 📦 Video-Mirai checkpoints<a name="2-video-mirai-checkpoints-for-inference"></a>
 
-### 2. Video-Mirai checkpoints for inference
-
-Choose `chunkwise` (three latent frames per step) or `framewise` (one). Each folder contains the generator and its matching inference configuration. [Hugging Face checkpoints](https://huggingface.co/y0urOy/Video-Mirai#checkpoints)
+Choose `chunkwise` for three latent frames per step or `framewise` for one. Each folder contains `model.pt` and its matching `inference.yaml`. [Checkpoints and scores](https://huggingface.co/y0urOy/Video-Mirai#checkpoints)
 
 ```bash
 export VARIANT=chunkwise  # or framewise
 hf download y0urOy/Video-Mirai "$VARIANT/model.pt" "$VARIANT/inference.yaml" --local-dir checkpoints
 ```
 
-### 3. Causal-Forcing warm-start checkpoint (for training)
-
-The foresight stage distills from a pre-trained causal generator. The YAML
-points at `checkpoints/chunkwise/causal_ode.pt`, which is released by the
-thu-ml/Causal-Forcing repo:
-
-```bash
-hf download zhuhz22/Causal-Forcing chunkwise/causal_ode.pt --local-dir checkpoints
-```
-
-Any compatible Causal-Forcing / Self-Forcing checkpoint can be used as the
-warm start; update `generator_ckpt` in the YAML accordingly.
-
-### 4. Training prompts (~140 MB)
-
-The training corpus referenced by `data_path` in the YAML is **not** bundled:
-
-```bash
-hf download gdhe17/Self-Forcing vidprom_filtered_extended.txt --local-dir prompts
-```
-
-This places the file at `prompts/vidprom_filtered_extended.txt`, matching the
-`data_path` field.
-
 ---
 
-## 🚀 Training
+## ⚡ Inference<a name="inference"></a>
 
-Single canonical recipe: chunk-wise (3 frames per block), with the frozen
-Wan-14B bidirectional teacher and a 3-block DiT predictor. Config:
-[`configs/video_mirai_dmd_chunkwise.yaml`](configs/video_mirai_dmd_chunkwise.yaml).
-
-Launch on a single 8-GPU node:
-
-```bash
-bash scripts/train_chunkwise.sh
-```
-
-`GPUS=n bash scripts/train_chunkwise.sh` overrides the GPU count n.
-For multi-node, replace `torchrun --standalone` with the appropriate
-`--nnodes / --node_rank / --master_addr / --master_port` flags.
-
-**Effective batch size.** The trainer uses
-`batch_size × num_gpus × gradient_accumulation_steps`. The canonical recipe in
-the YAML sets `batch_size=1` and `gradient_accumulation_steps=8`, so the two
-equivalent ways to reach the paper's effective batch of 64 are:
-
-| Setup | `--nproc_per_node` / GPUs | `gradient_accumulation_steps` |
-| --- | --- | --- |
-| **8 GPUs × 8 grad-accum** (default) | 8 | 8 |
-| **64 GPUs × 1 grad-accum** (faster, more hardware) | 64 | 1 |
-
-If you change the GPU count, scale `gradient_accumulation_steps` accordingly
-to keep the effective batch the same.
-
-Key foresight knobs (see [`configs/default_config.yaml`](configs/default_config.yaml)
-for full list of defaults):
-
-| Key | Value | Description |
-| --- | --- | --- |
-| `foresight_weight` | 0.2 | Weight on the cosine foresight loss |
-| `foresight_student_layer` | 15 | Student block at which the predictor is hooked |
-| `foresight_teacher_layer` | 20 | Teacher block providing the target hidden state |
-| `foresight_delta` | 1 | Forward offset of the teacher window |
-| `foresight_include_current` | true | Include the current block in the teacher window |
-| `foresight_delta_mean_pool` | true | Mean-pool teacher hiddens across the window into one target |
-| `foresight_projector_type` | dit | 3-block DiT predictor (`projection_layers_num=3`, `ffn_ratio=4`) |
-
-The foresight teacher is always the frozen bidirectional Wan-14B that DMD already
-loads as `real_score`, so the encoder adds no new model to the training pipeline.
-The encoder and predictor are discarded after training, so inference cost is
-unchanged.
-
-`foresight_weight` and `foresight_delta` can be overridden on the command line,
-e.g. `--foresight_weight 0.1 --foresight_delta 2`.
-
----
-
-## Inference
-
-Use the same checkpoint for either duration. The example writes one 832 × 480 MP4 at 16 fps per prompt to `samples/$VARIANT/5s/` or `samples/$VARIANT/30s/`. [Inference code](inference.py)
+Use the checkpoint selected above to generate either duration. Set `PROMPTS` to a text file with one prompt per line. [Inference code](inference.py)
 
 ```bash
 echo 'A small orange sailboat crosses a calm blue lake.' > prompt.txt
@@ -158,25 +79,32 @@ PROMPTS=prompt.txt DURATION=5s  bash scripts/inference.sh
 PROMPTS=prompt.txt DURATION=30s bash scripts/inference.sh
 ```
 
-The 5s setting generates 21 latent frames (81 video frames). The 30s setting generates 123 latent frames (489 video frames) with a 126-frame attention window. Set `PROMPTS` to a text file with one prompt per line. Set `GPUS` to distribute prompts across GPUs on one machine.
+| `DURATION` | Latent frames | Video frames | Output directory |
+| :--- | ---: | ---: | :--- |
+| `5s` | 21 | 81 | `samples/$VARIANT/5s/` |
+| `30s` | 123 | 489 | `samples/$VARIANT/30s/` |
 
-## VBench evaluation
+Both settings write 832 × 480 MP4s at 16 fps. The 30-second rollout uses an attention window of 126 latent frames. Set `GPUS` to distribute prompts across GPUs on one machine.
 
-Select the downloaded checkpoint with `VARIANT` as above. Generate the benchmark videos in the Video-Mirai environment. [Benchmark code](scripts/benchmark.py)
+---
+
+## 📊 VBench evaluation<a name="vbench-evaluation"></a>
+
+| Duration | Prompts and seeds | Videos | Reported scores |
+| :--- | :--- | ---: | :--- |
+| 5 s | VBench, 944 distinct prompts × 5 seeds (0–4) | 4,720 | Quality, Semantic, Total |
+| 30 s | MovieGen, 200 fixed prompts × 1 seed (0) | 200 | Subject, Background, Overall consistency |
+
+VBench's 5-second list contains 946 entries, including two repeated prompts. The scorer normalizes all 16 dimensions and computes Total as 0.8 × Quality + 0.2 × Semantic. For 30 seconds it reports the three consistency scores as percentages. [Benchmark code](scripts/benchmark.py)
+
+Generate videos in the `video-mirai` environment with the `VARIANT` selected above. The script uses expanded prompts for generation. For 30-second scoring, VBench reads the original prompt from the filename, truncated to 150 characters. [Source prompts](https://github.com/guandeh17/Self-Forcing/tree/33593df3e81fa3ec10239271dd2c100facac6de1/prompts) · [200 MovieGen indices](prompts/moviegen_200_indices.txt)
 
 ```bash
 python scripts/benchmark.py generate 5s  --variant "$VARIANT"
 python scripts/benchmark.py generate 30s --variant "$VARIANT"
 ```
 
-| Duration | Prompts and samples | Reported metrics |
-| --- | --- | --- |
-| 5s | VBench's 946 prompt entries, five seeds per distinct prompt (0–4). Two prompt texts repeat. | All 16 VBench dimensions, normalized with the official weights. Total = 0.8 × Quality + 0.2 × Semantic. |
-| 30s | The fixed 200-prompt MovieGen subset, one video per prompt (seed 0). | Subject consistency, background consistency and overall video–text consistency, each on a 0–100 scale. |
-
-Generation uses the expanded prompts. VBench uses the original short prompts for 5s and reads the 30s captions from the video filenames (up to 150 characters). The script downloads the prompt lists automatically. [Source prompts](https://github.com/guandeh17/Self-Forcing/tree/33593df3e81fa3ec10239271dd2c100facac6de1/prompts) · [200 MovieGen indices](prompts/moviegen_200_indices.txt)
-
-Score the videos in a separate VBench environment. From the Video-Mirai root, clone the evaluation revision used for these runs. Install its CUDA-compatible PyTorch, VBench dependencies and Detectron2 for the full 5s suite. [VBench installation](https://github.com/Vchitect/VBench/tree/4ae12ca46cbb7a375c0f10702af6bd7c8831e785#hammer-installation)
+Set up the scoring environment once, from the Video-Mirai root. The full 5-second suite uses Detectron2. [VBench installation](https://github.com/Vchitect/VBench/tree/4ae12ca46cbb7a375c0f10702af6bd7c8831e785#hammer-installation)
 
 ```bash
 git clone https://github.com/Vchitect/VBench.git
@@ -186,12 +114,75 @@ conda activate mirai-vbench
 python -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu121
 python -m pip install -e ./VBench
 python -m pip install --no-build-isolation 'git+https://github.com/facebookresearch/detectron2.git'
+```
 
+Run the scorer in `mirai-vbench`. It reads `samples/$VARIANT/vbench/{5s,30s}/` and saves per-video results under `evaluation_results/$VARIANT/{5s,30s}/`.
+
+```bash
 python scripts/benchmark.py score 5s  --variant "$VARIANT"
 python scripts/benchmark.py score 30s --variant "$VARIANT"
 ```
 
-The scorer checks the video filenames, runs VBench and prints percentage scores. It writes per-video results under `evaluation_results/$VARIANT/`. To score an existing set of videos, pass `--videos /path/to/videos`. To use a local prompt checkout, pass `--prompt-dir /path/to/Self-Forcing/prompts`.
+To score existing videos, pass `--videos /path/to/videos`. For a local copy of the prompt lists, pass `--prompt-dir /path/to/Self-Forcing/prompts`.
+
+---
+
+## 🚀 Training
+
+The released training recipe distills a chunk-wise generator with three latent frames per block. It reuses DMD's frozen Wan2.1-14B teacher and trains a three-block DiT predictor alongside the generator. [Training configuration](configs/video_mirai_dmd_chunkwise.yaml)
+
+### 📥 Teacher and warm-start checkpoint<a name="3-causal-forcing-warm-start-checkpoint-for-training"></a>
+
+With the shared 1.3B backbone in place, download the 14B teacher and the Causal-Forcing checkpoint that initializes the generator.
+
+```bash
+conda activate video-mirai
+hf download Wan-AI/Wan2.1-T2V-14B --local-dir wan_models/Wan2.1-T2V-14B
+hf download zhuhz22/Causal-Forcing chunkwise/causal_ode.pt --local-dir checkpoints
+```
+
+The recipe reads `checkpoints/chunkwise/causal_ode.pt`. To use another compatible Causal-Forcing or Self-Forcing checkpoint, set `generator_ckpt` in the training configuration.
+
+### 📝 Training prompts<a name="4-training-prompts-140-mb"></a>
+
+Download the prompts to the `data_path` used by the recipe (about 140 MiB).
+
+```bash
+hf download gdhe17/Self-Forcing vidprom_filtered_extended.txt --local-dir prompts
+```
+
+### ▶️ Launch training
+
+Launch one process per GPU. This eight-GPU example writes checkpoints to `logs/foresight_chunkwise` with W&B logging disabled.
+
+```bash
+conda activate video-mirai
+torchrun --standalone --nproc_per_node=8 train.py \
+  --config_path configs/video_mirai_dmd_chunkwise.yaml \
+  --logdir logs/foresight_chunkwise \
+  --disable-wandb
+```
+
+For runs configured to log to W&B, the shell launcher accepts `GPUS` and `LOGDIR`. [Training launcher](scripts/train_chunkwise.sh)
+
+The effective batch size is `batch_size × total GPUs × gradient_accumulation_steps`. For multi-node training, set `--nnodes`, `--node_rank`, `--master_addr` and `--master_port` in place of `--standalone`. Set `--nproc_per_node` to the number of GPUs on each node.
+
+| Total GPUs | Batch per GPU | Accumulation steps | Effective batch |
+| ---: | ---: | ---: | ---: |
+| 8 | 1 | 8 | 64 |
+| 64 | 1 | 1 | 64 |
+
+The configuration sets the following foresight parameters. To override the loss weight or offset for one run, pass `--foresight_weight` or `--foresight_delta` to `train.py`. [Shared defaults](configs/default_config.yaml)
+
+| Key | Value | Description |
+| --- | --- | --- |
+| `foresight_weight` | 0.2 | Weight on the cosine foresight loss |
+| `foresight_student_layer` | 15 | Student block at which the predictor is hooked |
+| `foresight_teacher_layer` | 20 | Teacher block providing the target hidden state |
+| `foresight_delta` | 1 | Forward offset of the teacher window |
+| `foresight_include_current` | true | Include the current block in the teacher window |
+| `foresight_delta_mean_pool` | true | Mean-pool teacher hidden states across the window into one target |
+| `foresight_projector_type` | dit | 3-block DiT predictor (`projection_layers_num=3`, `foresight_ffn_ratio=4`) |
 
 ---
 
@@ -205,7 +196,7 @@ pipeline/     # causal inference + self-forcing training pipelines
 wan/          # Wan2.1 DiT modules (teacher + student backbone)
 utils/        # FSDP, dataset, scheduler, wan_wrapper, etc.
 demo_utils/   # GPU memory helpers used by inference
-prompts/      # bundled prompt lists for training / inference
+prompts/      # demo prompts and the 200 MovieGen evaluation indices
 inference.py  # 5s and 30s T2V inference
 scripts/      # training, inference and VBench evaluation
 docs/         # static project page (HTML/CSS/JS + bundled mp4 demos), served by GitHub Pages
@@ -226,6 +217,8 @@ If you find this work useful, please cite:
   year={2026}
 }
 ```
+
+---
 
 ## 🙏 Acknowledgements
 
