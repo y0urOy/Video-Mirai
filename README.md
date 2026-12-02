@@ -28,10 +28,15 @@ This is the official PyTorch implementation of the paper
 
 ## 🛠️ Installation
 
+The inference and benchmark commands below run from the repository root.
+
 ```bash
+git clone https://github.com/y0urOy/Video-Mirai.git
+cd Video-Mirai
 conda create -n video-mirai python=3.10
 conda activate video-mirai
-pip install -r requirements.txt
+python -m pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cu126
+python -m pip install -r requirements.txt transformers==4.49.0
 
 # flash-attn needs a matching CUDA toolchain and is best installed separately
 pip install flash-attn --no-build-isolation
@@ -46,30 +51,24 @@ CUDA 12.x + PyTorch ≥ 2.4 + FSDP-compatible PyTorch is recommended.
 Inference only needs §1 and §2 below. Training additionally requires §3 and §4.
 All commands below use the `hf` CLI (install with `pip install huggingface_hub[cli]`).
 
-### 1. Wan2.1 model weights (T5 encoder + VAE + DiT)
+### 1. Wan2.1 backbone
 
-`utils/wan_wrapper.py` loads the **T5 encoder and VAE from Wan2.1-T2V-1.3B**
-and the **DiT backbone from Wan2.1-T2V-14B** (the bidirectional foresight
-teacher reuses the same 14B model). You need both:
+Both released generators use the 1.3B backbone, text encoder and VAE.
 
 ```bash
 hf download Wan-AI/Wan2.1-T2V-1.3B --local-dir wan_models/Wan2.1-T2V-1.3B
-hf download Wan-AI/Wan2.1-T2V-14B  --local-dir wan_models/Wan2.1-T2V-14B
 ```
 
-### 2. Video-Mirai foresight checkpoint (for inference)
+Training with the bidirectional teacher also requires `hf download Wan-AI/Wan2.1-T2V-14B --local-dir wan_models/Wan2.1-T2V-14B`.
 
-Skip §3 and §4 below if you only want to run inference (§1 above is still
-required, since `utils/wan_wrapper.py` loads the Wan2.1 backbones at inference
-time). With the Wan2.1 backbones in place, download the trained Video-Mirai
-checkpoint and run:
+### 2. Video-Mirai checkpoints for inference
+
+Choose `chunkwise` (three latent frames per step) or `framewise` (one). Each folder contains the generator and its matching inference configuration. [Hugging Face checkpoints](https://huggingface.co/y0urOy/Video-Mirai#checkpoints)
 
 ```bash
-hf download y0urOy/Video-Mirai model.pt --local-dir checkpoints
-CKPT=checkpoints/model.pt bash scripts/inference.sh
+export VARIANT=chunkwise  # or framewise
+hf download y0urOy/Video-Mirai "$VARIANT/model.pt" "$VARIANT/inference.yaml" --local-dir checkpoints
 ```
-
-Model card: https://huggingface.co/y0urOy/Video-Mirai
 
 ### 3. Causal-Forcing warm-start checkpoint (for training)
 
@@ -149,17 +148,50 @@ e.g. `--foresight_weight 0.1 --foresight_delta 2`.
 
 ---
 
-## ⚡ Inference (short video)
+## Inference
+
+Use the same checkpoint for either duration. The example writes one 832 × 480 MP4 at 16 fps per prompt to `samples/$VARIANT/5s/` or `samples/$VARIANT/30s/`. [Inference code](inference.py)
 
 ```bash
-CKPT=checkpoints/model.pt \
-PROMPTS=prompts/demos.txt \
-OUT=samples/foresight_chunkwise \
-bash scripts/inference.sh
+echo 'A small orange sailboat crosses a calm blue lake.' > prompt.txt
+PROMPTS=prompt.txt DURATION=5s  bash scripts/inference.sh
+PROMPTS=prompt.txt DURATION=30s bash scripts/inference.sh
 ```
 
-Produces 81-frame 480×832 (about 5 s @ 16 fps) videos under `OUT/`, one per
-prompt. Pass `GPUS=N` to use multiple GPUs for distributed inference.
+The 5s setting generates 21 latent frames (81 video frames). The 30s setting generates 123 latent frames (489 video frames) with a 126-frame attention window. Set `PROMPTS` to a text file with one prompt per line. Set `GPUS` to distribute prompts across GPUs on one machine.
+
+## VBench evaluation
+
+Select the downloaded checkpoint with `VARIANT` as above. Generate the benchmark videos in the Video-Mirai environment. [Benchmark code](scripts/benchmark.py)
+
+```bash
+python scripts/benchmark.py generate 5s  --variant "$VARIANT"
+python scripts/benchmark.py generate 30s --variant "$VARIANT"
+```
+
+| Duration | Prompts and samples | Reported metrics |
+| --- | --- | --- |
+| 5s | VBench's 946 prompt entries, five seeds per distinct prompt (0–4). Two prompt texts repeat. | All 16 VBench dimensions, normalized with the official weights. Total = 0.8 × Quality + 0.2 × Semantic. |
+| 30s | The fixed 200-prompt MovieGen subset, one video per prompt (seed 0). | Subject consistency, background consistency and overall video–text consistency, each on a 0–100 scale. |
+
+Generation uses the expanded prompts. VBench uses the original short prompts for 5s and reads the 30s captions from the video filenames (up to 150 characters). The script downloads the prompt lists automatically. [Source prompts](https://github.com/guandeh17/Self-Forcing/tree/33593df3e81fa3ec10239271dd2c100facac6de1/prompts) · [200 MovieGen indices](prompts/moviegen_200_indices.txt)
+
+Score the videos in a separate VBench environment. From the Video-Mirai root, clone the evaluation revision used for these runs. Install its CUDA-compatible PyTorch, VBench dependencies and Detectron2 for the full 5s suite. [VBench installation](https://github.com/Vchitect/VBench/tree/4ae12ca46cbb7a375c0f10702af6bd7c8831e785#hammer-installation)
+
+```bash
+git clone https://github.com/Vchitect/VBench.git
+git -C VBench checkout 4ae12ca46cbb7a375c0f10702af6bd7c8831e785
+conda create -n mirai-vbench python=3.10 -y
+conda activate mirai-vbench
+python -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu121
+python -m pip install -e ./VBench
+python -m pip install --no-build-isolation 'git+https://github.com/facebookresearch/detectron2.git'
+
+python scripts/benchmark.py score 5s  --variant "$VARIANT"
+python scripts/benchmark.py score 30s --variant "$VARIANT"
+```
+
+The scorer checks the video filenames, runs VBench and prints percentage scores. It writes per-video results under `evaluation_results/$VARIANT/`. To score an existing set of videos, pass `--videos /path/to/videos`. To use a local prompt checkout, pass `--prompt-dir /path/to/Self-Forcing/prompts`.
 
 ---
 
@@ -174,8 +206,8 @@ wan/          # Wan2.1 DiT modules (teacher + student backbone)
 utils/        # FSDP, dataset, scheduler, wan_wrapper, etc.
 demo_utils/   # GPU memory helpers used by inference
 prompts/      # bundled prompt lists for training / inference
-inference.py  # short-video T2V inference entry point
-scripts/      # thin shell wrappers around train / inference
+inference.py  # 5s and 30s T2V inference
+scripts/      # training, inference and VBench evaluation
 docs/         # static project page (HTML/CSS/JS + bundled mp4 demos), served by GitHub Pages
 train.py      # training entry point
 ```

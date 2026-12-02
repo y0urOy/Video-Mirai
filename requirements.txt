@@ -8,6 +8,7 @@ accelerate>=1.1.1
 tqdm
 imageio
 imageio-ffmpeg
+av==13.1.0
 easydict
 ftfy
 numpy==1.24.4

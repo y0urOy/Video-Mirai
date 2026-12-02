@@ -1,4 +1,4 @@
-"""Short-video T2V inference for the distilled Video-Mirai generator.
+"""Text-to-video inference for the distilled Video-Mirai generator.
 
 Loads a config + foresight checkpoint, runs CausalInferencePipeline over the
 prompts in --data_path, and writes mp4 files to --output_folder. Supports
@@ -6,15 +6,15 @@ single-GPU and torchrun multi-GPU sharded inference.
 """
 
 import argparse
+import hashlib
 import os
-import json
+import tempfile
 
 import torch
 import torch.distributed as dist
 from einops import rearrange
 from omegaconf import OmegaConf
 from torch.utils.data import DataLoader, SequentialSampler
-from torch.utils.data.distributed import DistributedSampler
 from torchvision.io import write_video
 from tqdm import tqdm
 
@@ -30,6 +30,7 @@ parser.add_argument("--checkpoint_path", type=str, required=True, help="Path to 
 parser.add_argument("--data_path",       type=str, required=True, help="Path to a prompt list (one prompt per line)")
 parser.add_argument("--output_folder",   type=str, required=True, help="Directory to write generated mp4s")
 parser.add_argument("--num_output_frames", type=int, default=21, help="Number of latent frames to roll out")
+parser.add_argument("--local_attn_size", type=int, help="Override the attention window in latent frames (126 for the 30s protocol)")
 parser.add_argument("--use_ema",  action="store_true", help="Load EMA weights from the checkpoint")
 parser.add_argument("--seed",     type=int, default=0, help="Random seed")
 parser.add_argument("--num_samples", type=int, default=1, help="Number of samples per prompt")
@@ -64,6 +65,10 @@ torch.set_grad_enabled(False)
 config = OmegaConf.load(args.config_path)
 default_config = OmegaConf.load("configs/default_config.yaml")
 config = OmegaConf.merge(default_config, config)
+if args.local_attn_size is not None:
+    if args.local_attn_size < 1:
+        parser.error("--local_attn_size must be positive")
+    OmegaConf.update(config, "model_kwargs.local_attn_size", args.local_attn_size)
 
 pipeline = CausalInferencePipeline(config, device=device)
 
@@ -106,7 +111,7 @@ num_prompts = len(dataset)
 print(f"Number of prompts: {num_prompts}")
 
 if dist.is_initialized():
-    sampler = DistributedSampler(dataset, shuffle=False, drop_last=False)
+    sampler = range(dist.get_rank(), num_prompts, world_size)
 else:
     sampler = SequentialSampler(dataset)
 dataloader = DataLoader(dataset, batch_size=1, sampler=sampler, num_workers=0, drop_last=False)
@@ -129,10 +134,13 @@ for i, batch_data in tqdm(enumerate(dataloader), disable=(local_rank != 0)):
     for seed_idx in range(args.num_samples):
         set_seed(args.seed + seed_idx)
 
-        if args.num_samples > 1:
-            output_path = os.path.join(args.output_folder, f"{prompt[:300]}-{seed_idx}.mp4")
-        else:
-            output_path = os.path.join(args.output_folder, f"{prompt[:300]}.mp4")
+        suffix = f"-{seed_idx}.mp4" if args.num_samples > 1 else ".mp4"
+        stem = prompt[:300].replace("/", "_").replace("\\", "_")
+        if stem != prompt or len((stem + suffix).encode()) > 255:
+            digest = hashlib.sha256(prompt.encode()).hexdigest()[:12]
+            prefix = stem.encode()[:255 - len(suffix) - len(digest) - 1].decode(errors="ignore")
+            stem = f"{prefix}-{digest}"
+        output_path = os.path.join(args.output_folder, stem + suffix)
         if os.path.exists(output_path):
             print("Video already generated — skip.")
             continue
@@ -152,4 +160,10 @@ for i, batch_data in tqdm(enumerate(dataloader), disable=(local_rank != 0)):
         video = 255.0 * current_video
 
         pipeline.vae.model.clear_cache()
-        write_video(output_path, video[0], fps=16)
+        with tempfile.TemporaryDirectory(dir=args.output_folder) as tmp:
+            encoded = os.path.join(tmp, "sample.mp4")
+            write_video(encoded, video[0], fps=16)
+            os.replace(encoded, output_path)
+
+if dist.is_initialized():
+    dist.destroy_process_group()
