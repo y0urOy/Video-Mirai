@@ -1,4 +1,5 @@
-# 🎬 Video-Mirai: Autoregressive Video Diffusion Models Need Foresight<a name="video-mirai-autoregressive-video-diffusion-models-need-foresight"></a>
+# Video-Mirai: Autoregressive Video Diffusion Models Need Foresight
+<a name="-video-mirai-autoregressive-video-diffusion-models-need-foresight"></a>
 
 <div align="center">
 
@@ -50,7 +51,8 @@ The example uses PyTorch 2.10 with CUDA 12.6. VBench scoring uses a separate env
 
 For inference and benchmark generation, download the shared backbone and one Video-Mirai checkpoint. The installation above includes the Hugging Face `hf` CLI.
 
-### 🧱 Wan2.1 backbone<a name="1-wan21-backbone"></a>
+### Wan2.1 backbone
+<a name="1-wan21-backbone"></a><a name="-wan21-backbone"></a>
 
 Both variants use Wan2.1-T2V-1.3B for the generator backbone, text encoder and VAE.
 
@@ -58,7 +60,8 @@ Both variants use Wan2.1-T2V-1.3B for the generator backbone, text encoder and V
 hf download Wan-AI/Wan2.1-T2V-1.3B --local-dir wan_models/Wan2.1-T2V-1.3B
 ```
 
-### 📦 Video-Mirai checkpoints<a name="2-video-mirai-checkpoints-for-inference"></a>
+### Video-Mirai checkpoints
+<a name="2-video-mirai-checkpoints-for-inference"></a><a name="-video-mirai-checkpoints"></a>
 
 Choose `chunkwise` for three latent frames per step or `framewise` for one. Each folder contains `model.pt` and its matching `inference.yaml`. [Checkpoints and scores](https://huggingface.co/y0urOy/Video-Mirai#checkpoints)
 
@@ -131,7 +134,8 @@ To score existing videos, pass `--videos /path/to/videos`. For a local copy of t
 
 The released training recipe distills a chunk-wise generator with three latent frames per block. It reuses DMD's frozen Wan2.1-14B teacher and trains a three-block DiT predictor alongside the generator. [Training configuration](configs/video_mirai_dmd_chunkwise.yaml)
 
-### 📥 Teacher and warm-start checkpoint<a name="3-causal-forcing-warm-start-checkpoint-for-training"></a>
+### Teacher and warm-start checkpoint
+<a name="3-causal-forcing-warm-start-checkpoint-for-training"></a><a name="-teacher-and-warm-start-checkpoint"></a>
 
 With the shared 1.3B backbone in place, download the 14B teacher and the Causal-Forcing checkpoint that initializes the generator.
 
@@ -143,7 +147,8 @@ hf download zhuhz22/Causal-Forcing chunkwise/causal_ode.pt --local-dir checkpoin
 
 The recipe reads `checkpoints/chunkwise/causal_ode.pt`. To use another compatible Causal-Forcing or Self-Forcing checkpoint, set `generator_ckpt` in the training configuration.
 
-### 📝 Training prompts<a name="4-training-prompts-140-mb"></a>
+### Training prompts
+<a name="4-training-prompts-140-mb"></a><a name="-training-prompts"></a>
 
 Download the prompts to the `data_path` used by the recipe (about 140 MiB).
 
@@ -151,7 +156,8 @@ Download the prompts to the `data_path` used by the recipe (about 140 MiB).
 hf download gdhe17/Self-Forcing vidprom_filtered_extended.txt --local-dir prompts
 ```
 
-### ▶️ Launch training
+### Launch training
+<a name="&#xFE0F;-launch-training"></a>
 
 Launch one process per GPU. This eight-GPU example writes checkpoints to `logs/foresight_chunkwise` with W&B logging disabled.
 
