@@ -60,7 +60,8 @@
 </nav>
 
 <!-- ======================= HERO ======================= -->
-<header id="top" class="pt-20 pb-6 px-6 max-w-6xl mx-auto text-center">
+<header id="top" class="pt-24 pb-6 px-6 max-w-6xl mx-auto text-center">
+  <div class="mb-5"><span class="inline-block rounded-md bg-[#6747E8] px-3.5 py-1.5 text-sm font-semibold tracking-[0.12em] text-white">NeurIPS 2026</span></div>
   <div class="font-serif text-3xl md:text-4xl xl:text-5xl font-bold tracking-tight mb-4">Video-Mirai</div>
   <h1 class="font-serif text-xl md:text-2xl xl:text-3xl font-bold leading-[1.2] tracking-tight text-muted whitespace-nowrap">
     Autoregressive Video Diffusion Models <span class="text-accent">Need Foresight</span>
@@ -87,7 +88,7 @@
 
   <div class="mt-10 flex flex-wrap justify-center gap-3 text-sm">
     <a href="https://arxiv.org/abs/2606.03971" target="_blank" rel="noopener" class="px-5 py-3 rounded-full bg-ink text-paper hover:bg-accent transition">📄 arXiv</a>
-    <a href="https://neurips.cc/virtual/2026/poster/156098" target="_blank" rel="noopener" class="px-5 py-3 rounded-full border border-line hover:border-ink transition">NeurIPS 2026</a>
+    <a href="https://neurips.cc/virtual/2026/poster/156098" target="_blank" rel="noopener" class="px-5 py-3 rounded-full border border-line hover:border-ink transition">Poster</a>
     <a href="https://huggingface.co/y0urOy/Video-Mirai" target="_blank" rel="noopener" class="px-5 py-3 rounded-full border border-line hover:border-ink transition">🤗 Model</a>
     <a href="https://github.com/y0urOy/Video-Mirai" target="_blank" rel="noopener" class="px-5 py-3 rounded-full border border-line hover:border-ink transition">⌨︎ Code</a>
   </div>
@@ -566,22 +567,9 @@
   </div>
 </section>
 
-<!-- ======================= CITE ======================= -->
-<section id="cite" class="px-6 max-w-7xl mx-auto py-20 border-t border-line">
-  <div class="text-xs uppercase tracking-[0.3em] text-muted mb-4">§ 6 Cite</div>
-  <h2 class="font-serif text-3xl md:text-4xl font-bold leading-tight">BibTeX</h2>
-  <p class="mt-4 text-muted">If you find this work useful, please cite:</p>
-  <pre class="mt-6 rounded-2xl border border-line bg-white p-6 text-sm font-mono overflow-x-auto whitespace-pre"><code>@inproceedings{yu2026videomirai,
-  title={Video-Mirai: Autoregressive Video Diffusion Models Need Foresight},
-  author={Yu, Yonghao and Huang, Lang and Li, Runyi and Wang, Zerun and Yamasaki, Toshihiko},
-  booktitle={Advances in Neural Information Processing Systems},
-  year={2026}
-}</code></pre>
-</section>
-
 <!-- ======================= PREVIOUS WORK ======================= -->
 <section id="previous-work" class="px-6 max-w-7xl mx-auto py-20 border-t border-line">
-  <div class="text-xs uppercase tracking-[0.3em] text-muted mb-4">§ 7 Previous Work</div>
+  <div class="text-xs uppercase tracking-[0.3em] text-muted mb-4">§ 6 Previous Work</div>
   <div class="grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 md:gap-14 items-center">
     <a href="https://y0uroy.github.io/Mirai/" class="block rounded-2xl border border-line bg-white p-2 hover:border-muted transition-colors" aria-label="Mirai project page">
       <div class="grid grid-cols-4 gap-1.5">
@@ -596,7 +584,7 @@
       </div>
     </a>
     <div>
-      <h2 class="font-serif text-3xl md:text-4xl font-bold leading-tight">Mirai <span class="ml-1 align-middle text-sm font-sans font-medium tracking-wide text-muted">CVPR 2026</span></h2>
+      <h2 class="font-serif text-3xl md:text-4xl font-bold leading-tight">Mirai <span class="ml-2 inline-block align-middle rounded-md bg-[#1B427D] px-2.5 py-1 text-xs font-sans font-semibold tracking-[0.12em] text-white">CVPR 2026</span></h2>
       <p class="mt-2 font-serif text-lg text-muted">Autoregressive Visual Generation Needs Foresight</p>
       <p class="mt-5 text-muted leading-relaxed max-w-2xl">
         Our earlier work introduced training-time foresight for autoregressive image generation. Aligning the generator's
@@ -613,6 +601,22 @@
   </div>
 </section>
 
+<!-- ======================= CITE ======================= -->
+<section id="cite" class="px-6 max-w-7xl mx-auto py-20 border-t border-line">
+  <div class="text-xs uppercase tracking-[0.3em] text-muted mb-4">§ 7 Cite</div>
+  <h2 class="font-serif text-3xl md:text-4xl font-bold leading-tight">BibTeX</h2>
+  <p class="mt-4 text-muted">If you find this work useful, please cite:</p>
+  <div class="relative mt-6">
+  <button id="copy-bib" type="button" class="hidden absolute top-3 right-3 rounded-full border border-line bg-paper px-3 py-1 text-xs text-ink hover:border-ink transition">Copy</button>
+  <pre class="rounded-2xl border border-line bg-white p-6 text-sm font-mono overflow-x-auto whitespace-pre"><code id="bibtex-code">@inproceedings{yu2026videomirai,
+  title={Video-Mirai: Autoregressive Video Diffusion Models Need Foresight},
+  author={Yu, Yonghao and Huang, Lang and Li, Runyi and Wang, Zerun and Yamasaki, Toshihiko},
+  booktitle={Advances in Neural Information Processing Systems},
+  year={2026}
+}</code></pre>
+  </div>
+</section>
+
 <footer class="border-t border-line text-sm text-muted">
   <div class="max-w-7xl mx-auto px-6 py-10 flex flex-col md:flex-row justify-between gap-3">
     <div>© 2026 The Authors</div>
@@ -622,5 +626,19 @@
 
 <script src="data/manifest.js?v=15"></script>
 <script src="js/playground.js?v=8"></script>
+<script>
+  // Copy the BibTeX entry (the button stays hidden where the clipboard API is missing).
+  (function () {
+    var button = document.getElementById('copy-bib'), code = document.getElementById('bibtex-code');
+    if (!button || !code || !navigator.clipboard) return;
+    button.classList.remove('hidden');
+    button.addEventListener('click', function () {
+      navigator.clipboard.writeText(code.textContent).then(function () {
+        button.textContent = 'Copied';
+        setTimeout(function () { button.textContent = 'Copy'; }, 2000);
+      });
+    });
+  })();
+</script>
 </body>
 </html>
