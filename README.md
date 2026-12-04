@@ -232,3 +232,11 @@ This codebase is built upon [Self-Forcing](https://github.com/guandeh17/Self-For
 and [Causal-Forcing](https://github.com/thu-ml/Causal-Forcing). The teacher
 features are extracted from [Wan2.1](https://huggingface.co/Wan-AI/Wan2.1-T2V-14B).
 We thank the authors for their open-source contributions.
+
+---
+
+## 🖼️ Previous work: Mirai
+
+Our earlier work [**Mirai: Autoregressive Visual Generation Needs Foresight**](https://y0uroy.github.io/Mirai/) (CVPR 2026) introduced training-time foresight for autoregressive image generation. Aligning the generator's internal representations with future-aware features on the 2D token grid speeds up LlamaGen-B's convergence by up to 10× and lowers its ImageNet FID from 5.34 to 4.34, with no architecture change and no extra inference cost.
+
+[Project page](https://y0uroy.github.io/Mirai/) · [Paper](https://openaccess.thecvf.com/content/CVPR2026/html/Yu_Mirai_Autoregressive_Visual_Generation_Needs_Foresight_CVPR_2026_paper.html) · [arXiv](https://arxiv.org/abs/2601.14671) · [Code](https://github.com/y0urOy/Mirai) · [Weights](https://huggingface.co/y0urOy/Mirai)
