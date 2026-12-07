@@ -600,9 +600,11 @@
       <h2 class="font-serif text-3xl md:text-4xl font-bold leading-tight">JAM <span class="ml-2 inline-block align-middle rounded-md border border-line bg-white px-2.5 py-1 text-xs font-sans font-semibold tracking-[0.12em] text-ink">arXiv 2026</span></h2>
       <p class="mt-2 font-serif text-lg text-muted">Vision-Language-Action or World-Action?<br />Just Action Models</p>
       <p class="mt-5 text-muted leading-relaxed max-w-2xl">
-        Our next work carries training-time foresight to robot action models. The policy learns with an action loss and a
-        foresight loss that predicts frozen features of recorded future observations through a head discarded after
-        training, so neither training nor inference generates images or video.
+        JAM carries the training-time foresight of Mirai and Video-Mirai from generation to robot control. Its foresight
+        loss predicts frozen encodings of the recorded future through a prediction head discarded after training, so no
+        visual generation is involved in training or inference and the backbone can be chosen freely. This gives one
+        framework for vision-language-action (VLA) and world-action (WAM) models, in which JAM outperforms its matched
+        FastWAM and ImageWAM counterparts on LIBERO and LIBERO-Plus.
       </p>
       <div class="mt-6 flex flex-wrap gap-2 text-sm">
         <a href="https://y0uroy.github.io/JAM/" class="px-4 py-2 rounded-full bg-ink text-white hover:bg-accent transition-colors">Project page</a>
