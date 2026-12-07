@@ -87,7 +87,7 @@
 
   <div class="mt-10 flex flex-wrap justify-center gap-3 text-sm">
     <a href="https://arxiv.org/abs/2606.03971" target="_blank" rel="noopener" class="px-5 py-3 rounded-full bg-ink text-paper hover:bg-accent transition">📄 arXiv</a>
-    <a href="https://neurips.cc/virtual/2026/poster/156098" target="_blank" rel="noopener" class="px-5 py-3 rounded-full border border-line hover:border-ink transition">NeurIPS 2026</a>
+    <a href="https://neurips.cc/virtual/2026/poster/156098" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-5 py-3 rounded-full bg-gradient-to-r from-[#7758F8] to-[#5B3FD9] text-white font-medium shadow-[0_8px_20px_-8px_rgba(111,81,245,0.85)] hover:from-[#6747E8] hover:to-[#4C32C4] transition"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>NeurIPS 2026</a>
     <a href="https://huggingface.co/y0urOy/Video-Mirai" target="_blank" rel="noopener" class="px-5 py-3 rounded-full border border-line hover:border-ink transition">🤗 Model</a>
     <a href="https://github.com/y0urOy/Video-Mirai" target="_blank" rel="noopener" class="px-5 py-3 rounded-full border border-line hover:border-ink transition">⌨︎ Code</a>
   </div>
@@ -569,18 +569,9 @@
 <!-- ======================= RELATED WORK: previous (Mirai) and next (JAM) ======================= -->
 <section id="previous-work" class="px-6 max-w-7xl mx-auto py-20 border-t border-line">
   <div class="text-xs uppercase tracking-[0.3em] text-muted mb-6">§ 6 Related Work</div>
-  <div class="grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 md:gap-14 items-center">
-    <a href="https://y0uroy.github.io/Mirai/" class="block rounded-2xl border border-line bg-white p-2 hover:border-muted transition-colors" aria-label="Mirai project page">
-      <div class="grid grid-cols-4 gap-1.5">
-        <img src="assets/related/mirai-1.webp" width="256" height="256" loading="lazy" alt="" class="w-full aspect-square object-cover rounded-md" />
-        <img src="assets/related/mirai-2.webp" width="256" height="256" loading="lazy" alt="" class="w-full aspect-square object-cover rounded-md" />
-        <img src="assets/related/mirai-3.webp" width="256" height="256" loading="lazy" alt="" class="w-full aspect-square object-cover rounded-md" />
-        <img src="assets/related/mirai-4.webp" width="256" height="256" loading="lazy" alt="" class="w-full aspect-square object-cover rounded-md" />
-        <img src="assets/related/mirai-5.webp" width="256" height="256" loading="lazy" alt="" class="w-full aspect-square object-cover rounded-md" />
-        <img src="assets/related/mirai-6.webp" width="256" height="256" loading="lazy" alt="" class="w-full aspect-square object-cover rounded-md" />
-        <img src="assets/related/mirai-7.webp" width="256" height="256" loading="lazy" alt="" class="w-full aspect-square object-cover rounded-md" />
-        <img src="assets/related/mirai-8.webp" width="256" height="256" loading="lazy" alt="" class="w-full aspect-square object-cover rounded-md" />
-      </div>
+  <div class="grid md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-8 md:gap-12 items-center">
+    <a href="https://y0uroy.github.io/Mirai/" class="block rounded-2xl border border-line bg-white p-3 hover:border-muted transition-colors" aria-label="Mirai project page">
+      <img src="assets/related/mirai-method.webp" width="1600" height="476" loading="lazy" alt="" class="w-full aspect-[3/1] object-contain" />
     </a>
     <div>
       <div class="text-xs uppercase tracking-[0.25em] text-muted mb-2">Previous work</div>
@@ -593,27 +584,20 @@
       </p>
       <div class="mt-6 flex flex-wrap gap-2 text-sm">
         <a href="https://y0uroy.github.io/Mirai/" class="px-4 py-2 rounded-full bg-ink text-white hover:bg-accent transition-colors">Project page</a>
-        <a href="https://openaccess.thecvf.com/content/CVPR2026/html/Yu_Mirai_Autoregressive_Visual_Generation_Needs_Foresight_CVPR_2026_paper.html" class="px-4 py-2 rounded-full border border-line bg-white hover:border-muted transition-colors">Paper</a>
         <a href="https://arxiv.org/abs/2601.14671" class="px-4 py-2 rounded-full border border-line bg-white hover:border-muted transition-colors">arXiv</a>
         <a href="https://github.com/y0urOy/Mirai" class="px-4 py-2 rounded-full border border-line bg-white hover:border-muted transition-colors">Code</a>
+        <a href="https://huggingface.co/y0urOy/Mirai" class="px-4 py-2 rounded-full border border-line bg-white hover:border-muted transition-colors">Models</a>
       </div>
     </div>
   </div>
 
-  <div id="next-work" class="mt-16 grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 md:gap-14 items-center scroll-mt-20">
-    <a href="https://y0uroy.github.io/JAM/" class="block rounded-2xl border border-line bg-white p-2 hover:border-muted transition-colors" aria-label="JAM project page">
-      <div class="grid grid-cols-3 gap-1.5">
-        <img src="assets/related/jam-1.webp" width="400" height="300" loading="lazy" alt="" class="w-full aspect-[4/3] object-cover rounded-md" />
-        <img src="assets/related/jam-2.webp" width="400" height="300" loading="lazy" alt="" class="w-full aspect-[4/3] object-cover rounded-md" />
-        <img src="assets/related/jam-3.webp" width="400" height="300" loading="lazy" alt="" class="w-full aspect-[4/3] object-cover rounded-md" />
-        <img src="assets/related/jam-4.webp" width="400" height="300" loading="lazy" alt="" class="w-full aspect-[4/3] object-cover rounded-md" />
-        <img src="assets/related/jam-5.webp" width="400" height="300" loading="lazy" alt="" class="w-full aspect-[4/3] object-cover rounded-md" />
-        <img src="assets/related/jam-6.webp" width="400" height="300" loading="lazy" alt="" class="w-full aspect-[4/3] object-cover rounded-md" />
-      </div>
+  <div id="next-work" class="mt-16 grid md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-8 md:gap-12 items-center scroll-mt-20">
+    <a href="https://y0uroy.github.io/JAM/" class="block rounded-2xl border border-line bg-white p-3 hover:border-muted transition-colors" aria-label="JAM project page">
+      <img src="assets/related/jam-method.webp" width="1600" height="523" loading="lazy" alt="" class="w-full aspect-[3/1] object-contain" />
     </a>
     <div>
       <div class="text-xs uppercase tracking-[0.25em] text-muted mb-2">Next work</div>
-      <h2 class="font-serif text-3xl md:text-4xl font-bold leading-tight">JAM <span class="ml-2 inline-block align-middle rounded-md bg-[#0a0e17] px-2.5 py-1 text-xs font-sans font-semibold tracking-[0.12em] text-[#2ff6e0]">arXiv 2026</span></h2>
+      <h2 class="font-serif text-3xl md:text-4xl font-bold leading-tight">JAM <span class="ml-2 inline-block align-middle rounded-md border border-line bg-white px-2.5 py-1 text-xs font-sans font-semibold tracking-[0.12em] text-ink">arXiv 2026</span></h2>
       <p class="mt-2 font-serif text-lg text-muted">Vision-Language-Action or World-Action? Just Action Models</p>
       <p class="mt-5 text-muted leading-relaxed max-w-2xl">
         Our next work carries training-time foresight to robot action models. The policy learns with an action loss and a
