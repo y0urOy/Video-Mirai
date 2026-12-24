@@ -76,7 +76,7 @@ PROMPTS=prompt.txt DURATION=30s bash scripts/inference.sh
 
 Both commands write 832 × 480 videos at 16 fps. The 5s clip has 81 frames and the 30s clip has 489. Outputs are under `samples/$VARIANT/5s/` and `samples/$VARIANT/30s/`.
 
-For scripts that used the former root-level `model.pt`, use `chunkwise/model.pt` or pin the [original file revision](https://huggingface.co/y0urOy/Video-Mirai/blob/16938e80cb18c463832aa5547fa4e24ce8074978/model.pt).
+For scripts that used the former root-level `model.pt`, use `chunkwise/model.pt` instead.
 
 ## VBench evaluation
 
